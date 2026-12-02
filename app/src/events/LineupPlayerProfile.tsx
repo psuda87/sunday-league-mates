@@ -8,6 +8,7 @@ import BadgeList from '../badges/BadgeList';
 import MemberDebtPanel from '../finance/MemberDebtPanel';
 import {usePlayerBadges} from '../badges/BadgesProvider';
 import {useFrozenBack} from '../native/frozenDemoAndroid';
+import {useGroupPhotos} from './useGroupPhotos';
 
 export interface LineupProfileContext {manager: SessionManager; userId: string; groupId: string}
 
@@ -18,6 +19,8 @@ export default function LineupPlayerProfile({context, memberId, onBack, backLabe
   const ready = auth.phase === 'ready' && auth.session?.user_id === userId;
   const [state, setState] = useState<{value: GroupMember | null; error: boolean}>({value: null, error: false});
   const [revision, setRevision] = useState(0);
+  // Zdjęcia aktywnych członków grupy (jak w widoku grupy); brak zdjęcia = inicjały.
+  const photo = useGroupPhotos(manager, groupId)[memberId];
   const area = useRef<HTMLElement>(null), heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {if (ready && state.value) heading.current?.focus({preventScroll: true});}, [ready, state.value]);
   useFrozenBack(() => {onBack(); return true;}, () => area.current, 35);
@@ -42,7 +45,7 @@ export default function LineupPlayerProfile({context, memberId, onBack, backLabe
       <button type="button" onClick={() => setRevision(n => n + 1)}>Spróbuj ponownie</button>
     </> : !p ? <p role="status">Wczytywanie profilu…</p> : <>
       <p className="slm-players-demo">Profil grupowy · tylko dane udostępnione przez serwer</p>
-      <UltimatePlayerCard playerId={memberId} headingRef={heading} name={typeof p.display_name === 'string' && p.display_name.trim() ? p.display_name : p.nickname} jerseyNumber={p.jersey_number ?? undefined}/>
+      <UltimatePlayerCard playerId={memberId} headingRef={heading} name={typeof p.display_name === 'string' && p.display_name.trim() ? p.display_name : p.nickname} jerseyNumber={p.jersey_number ?? undefined} portrait={photo ? {src: photo} : undefined} portraitFit="cover" portraitDescription="Zdjęcie profilowe"/>
       <section className="slm-player-stats slm-ultimate-summary" aria-label={stats ? 'Statystyki zawodnika' : 'Statystyki niedostępne'}><dl className="slm-ultimate-stats">{([['Mecze', stats?.played], ['Gole', stats?.goals], ['Asysty', stats?.assists], ['MVP', stats?.mvp]] as const).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value ?? '—'}</dd></div>)}</dl></section>
       {!stats && <p className="slm-muted">Statystyki zawodnika są niedostępne.</p>}
       <MemberDebtPanel manager={manager} userId={userId} groupId={groupId} memberId={memberId}/>
