@@ -27,7 +27,8 @@ export function BadgesProvider({ manager, userId, children }: { manager?: Sessio
   const [celebrate, setCelebrate] = useState<readonly EarnedBadge[]>([]);
   const asked = useRef(new Set<string>()), epoch = useRef(0);
 
-  const load = useCallback((id: string, celebrateNew: boolean) => {
+  // Chwilowy błąd serwera (np. 503) nie może na stałe ukryć odznak: ponawiamy z narastającą przerwą.
+  const load = useCallback((id: string, celebrateNew: boolean, attempt = 0) => {
     if (!ready || !manager) return;
     const mine = epoch.current;
     manager.call<unknown>('badges_player', { user_id: id }).then(raw => {
@@ -35,7 +36,10 @@ export function BadgesProvider({ manager, userId, children }: { manager?: Sessio
       const value = playerBadges(raw);
       setData(previous => new Map(previous).set(value.user_id, value));
       if (celebrateNew && value.own) setCelebrate(celebrateBadges(value));
-    }).catch(() => {});
+    }).catch(() => {
+      if (mine !== epoch.current || attempt >= 3) return;
+      window.setTimeout(() => { if (mine === epoch.current) load(id, celebrateNew, attempt + 1); }, [2000, 5000, 10000][attempt]);
+    });
   }, [manager, ready]);
 
   useEffect(() => {
