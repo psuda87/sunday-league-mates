@@ -419,6 +419,7 @@ export function createHandler(env: Environment) {
             session_invalid:[401,'Sesja wygasła. Zaloguj się ponownie.'],
             forbidden:[403,'Oceniać mogą tylko zawodnicy, którzy zagrali w tym meczu.'],
             not_found:[404,'Mecz lub zawodnik nie istnieje albo nie masz do niego dostępu.'],
+            mvp_required:[400,'Wskaż MVP, aby wysłać oceny.'],
             rating_closed:[409,'Ocenianie tego meczu jest zamknięte.'],
             ballot_final:[409,'Twoje oceny zostały już zapisane i nie można ich zmienić.'],
             invalid_input:[400,'Nieprawidłowe dane oceny.'],
@@ -427,6 +428,36 @@ export function createHandler(env: Environment) {
           const known = errors[code];
           if (known) throw new ApiError(known[0], code, known[1]);
           throw new ApiError(503, 'service_unavailable', 'Nie udało się zapisać lub pobrać ocen.');
+        }
+        return respond(r.data);
+      }
+      if (action.startsWith('motivation_')) {
+        const allowed: Record<string,string[]> = {
+          motivation_overview: [], motivation_event: ['event_id'], motivation_lock: ['event_id','locked'],
+          motivation_swap: ['event_id','entry_a','entry_b','expected_version'],
+        };
+        const fields = Object.hasOwn(allowed, action) ? allowed[action] : undefined;
+        if (!fields) throw new ApiError(400, 'invalid_action', 'Nieznana akcja.');
+        await rate('motivation:' + ctx.id, 60);
+        if (Object.keys(body).some(key => key !== 'action' && !fields.includes(key)))
+          throw new ApiError(400, 'invalid_input', 'Żądanie zawiera niedozwolone pola.');
+        const payload = Object.fromEntries(fields.filter(key => Object.hasOwn(body,key)).map(key => [key,body[key]]));
+        const r = await call('/rest/v1/rpc/slm_motivation_dispatch', 'POST', {p_user:ctx.id,p_session:ctx.sid,p_action:action.slice(11),p_body:payload}, undefined, true);
+        if (!r.ok) {
+          const code = typeof r.data?.message === 'string' ? r.data.message : '';
+          const errors: Record<string,[number,string]> = {
+            session_invalid:[401,'Sesja wygasła. Zaloguj się ponownie.'],
+            forbidden:[403,'Nie masz uprawnień do tej operacji.'],
+            not_found:[404,'Mecz nie istnieje lub nie masz do niego dostępu.'],
+            swap_closed:[409,'Zamiany są możliwe do 2 godzin przed meczem.'],
+            swap_locked:[409,'Administrator zablokował zamiany w tym meczu.'],
+            swap_used:[409,'Wykorzystałeś już zamianę w tym meczu.'],
+            lineup_version_conflict:[409,'Skład się zmienił. Odśwież i spróbuj ponownie.'],
+            lineup_invalid_assignment:[409,'Wybierz po jednym zawodniku z drużyny A i B.'],
+            invalid_input:[400,'Nieprawidłowe dane.'],
+          };
+          if (Object.hasOwn(errors, code)) throw new ApiError(errors[code][0], code, errors[code][1]);
+          throw new ApiError(503, 'service_unavailable', 'Nie udało się wykonać operacji.');
         }
         return respond(r.data);
       }
@@ -512,6 +543,7 @@ export function createHandler(env: Environment) {
             session_invalid: [401, 'Sesja wygasła. Zaloguj się ponownie.'],
             forbidden: [403, 'Brak uprawnień do tej operacji.'],
             not_found: [404, 'Nie znaleziono wskazanych danych.'],
+            mvp_delay: [403, 'Brakuje Twojego głosu na MVP poprzedniego meczu. Zapiszesz się od 48 h przed meczem.'],
             registration_blocked: [403, 'Zaległości blokują nowe zapisy na płatne mecze.'],
             event_full: [409, 'Brak wolnych miejsc. Możesz wybrać rezerwę.'],
             duplicate_signup: [409, 'Ten zapis już istnieje.'],
