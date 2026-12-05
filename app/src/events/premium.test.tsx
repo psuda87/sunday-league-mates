@@ -87,7 +87,7 @@ it('reuses the original Premium form, accepts another weekday and computes edita
  const save=vi.fn(),defaults=premiumDefaults(now,group.id);
  render(<EventForm live={{groups:[group],initial:defaults,busy:false}} onBack={vi.fn()} onSave={save}/>);
  expect(screen.getByLabelText('Miejsce / nazwa boiska')).toHaveValue('');expect(screen.getByLabelText('Limit zawodników')).toHaveValue(null);
- fireEvent.change(screen.getByLabelText('Data'),{target:{value:'07.01.2030'}});
+ fireEvent.change(screen.getByLabelText('Data'),{target:{value:'2030-01-07'}});
  fireEvent.change(screen.getByLabelText('Miejsce / nazwa boiska'),{target:{value:'Local test pitch'}});
  fireEvent.change(screen.getByLabelText('Limit zawodników'),{target:{value:'10'}});
  fireEvent.change(screen.getByLabelText('Stawka godzinowa · PLN'),{target:{value:'200'}});

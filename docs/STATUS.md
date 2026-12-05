@@ -1,3 +1,9 @@
+# Systemowy kalendarz i zegar w formularzu meczu — 2026-12-05
+
+Pola „Data” i „Godzina” (tworzenie/edycja meczu) to natywne `date`/`time` (wybierak telefonu), na prośbę właściciela. Testy: tsc, lint (0 błędów), Vitest 717/717, `npm run build`. `build:premium-web` lokalnie nieuruchomiony do końca (brak dostępu do CDN). Ręcznie na telefonie: jeszcze nie sprawdzono. Bez migracji i zmian backendu.
+
+---
+
 # Nadpłata dla zawodnika bez zaległości — 2026-11-21
 
 Problem: admin nie mógł wpisać wpłaty zawodnikowi bez długu (formularz ukryty, serwer zwracał `already_paid`). Migracja `20261121200000_advance_payment_without_debt.sql`: `payment_pending_guard_base` przyjmuje ogólną wpłatę admina (bez `event_id`) przy zerowej zaległości — całość zostaje jako nadpłata. Dalej blokowane: zgłoszenie wpłaty przez samego zawodnika bez długu oraz wpłata na konkretny mecz bez należności/ponad nią. Sprawdzone w wycofywanej transakcji pod `service_role` (100 zł dla zawodnika bez długu → saldo +100 zł; wpłata na mecz → `already_paid`).
