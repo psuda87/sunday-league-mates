@@ -1,5 +1,7 @@
 # Motywacja do ocen — 2026-12-05 (WDROŻONE)
 
+2026-12-05, dalej: zamiana pary przeniesiona na zakładkę „Składy”; w profilu zawodnika odznaki nad opłatami, rozliczenia zwinięte.
+
 Poprawka (prośba właściciela 2026-12-05): usunięte z ekranu blokowanie zamian przez administratora i historia zamian; ramkę „Zamiana w składach” widzi tylko oceniający, który może teraz zamienić parę. Akcja `lock` w backendzie została, ale aplikacja jej nie używa.
 
 MVP wymagane w ocenie; brak głosu = zapis na następny mecz grupy dopiero 48 h przed; odznaka SLM-RAT-001 „Oko Trenera” (10 ocen: MVP i ponad połowa zawodników; ten sam warunek dla gwizdka i zamiany); gwizdek (4 z 5); okienko przypominające; jedna zamiana pary dla oceniających (do 2 h przed, blokada admina; cofnięcie = zwykła edycja składu).

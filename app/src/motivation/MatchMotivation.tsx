@@ -10,8 +10,8 @@ interface State {
 }
 const when = (iso: string) => new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 
-/** Informacja o opóźnieniu zapisów oraz zamiana jednej pary przez zawodnika, który ocenił poprzedni mecz. */
-export default function MatchMotivation({ manager, eventId, participants, onChanged }: { manager: SessionManager; eventId: string; participants: MatchEntry[]; onChanged: () => void }) {
+/** `notice`: informacja o opóźnieniu zapisów (Uczestnicy). `swap`: zamiana jednej pary przez zawodnika, który ocenił poprzedni mecz (Składy). */
+export default function MatchMotivation({ manager, eventId, participants, onChanged, part, revision = 0 }: { manager: SessionManager; eventId: string; participants: MatchEntry[]; onChanged: () => void; part: 'notice' | 'swap'; revision?: number }) {
   const [state, setState] = useState<State | null>(null);
   const [a, setA] = useState(''), [b, setB] = useState('');
   const [teams, setTeams] = useState<{ team_a: string[]; team_b: string[] }>({ team_a: [], team_b: [] });
@@ -22,7 +22,7 @@ export default function MatchMotivation({ manager, eventId, participants, onChan
       const next = await manager.call<unknown>(action, { event_id: eventId, ...body }) as State | null;
       if (!next?.swap || next.event_id !== eventId) return false;
       setState(next);
-      if (next.swap.allowed) {
+      if (part === 'swap' && next.swap.allowed) {
         const lineup = await manager.call<unknown>('lineups_get', { event_id: eventId }) as { team_a?: string[]; team_b?: string[] };
         setTeams({ team_a: lineup?.team_a ?? [], team_b: lineup?.team_b ?? [] });
       }
@@ -31,17 +31,17 @@ export default function MatchMotivation({ manager, eventId, participants, onChan
       if (action !== 'motivation_event') setError(e instanceof AccountError ? e.message : 'Nie udało się wykonać operacji.');
       return false;
     } finally { setBusy(false); }
-  }, [manager, eventId]);
+  }, [manager, eventId, part]);
   // Ponowny odczyt po zmianie listy uczestników (zapis, wycofanie).
   const roster = participants.map(p => `${p.id}:${p.status}`).join('|');
-  useEffect(() => { void run('motivation_event'); }, [run, roster]);
+  useEffect(() => { void run('motivation_event'); }, [run, roster, revision]);
   if (!state) return null;
   const { swap } = state;
   const name = (id: string) => participants.find(p => p.id === id)?.display_name ?? 'Zawodnik';
   const options = (ids: string[]) => ids.filter(id => participants.some(p => p.id === id && p.status === 'registered')).map(id => <option key={id} value={id}>{name(id)}</option>);
   return <>
-    {state.signup_from && <p role="status" className="slm-notice">Brakuje Twojego głosu na MVP poprzedniego meczu. Zapisy dla Ciebie od {when(state.signup_from)}. Jeśli głosowanie jeszcze trwa, zagłosuj, aby odblokować zapis od razu.</p>}
-    {swap.allowed && <section className="slm-panel slm-swap">
+    {part === 'notice' && state.signup_from && <p role="status" className="slm-notice">Brakuje Twojego głosu na MVP poprzedniego meczu. Zapisy dla Ciebie od {when(state.signup_from)}. Jeśli głosowanie jeszcze trwa, zagłosuj, aby odblokować zapis od razu.</p>}
+    {part === 'swap' && swap.allowed && <section className="slm-panel slm-swap">
       <h3>Zamiana w składach</h3>
       <p>Dziękujemy za ocenę! Masz jedną zamianę pary, do {when(swap.deadline)}.</p>
       <label>Z drużyny A<select value={a} onChange={e => setA(e.target.value)}><option value="">Wybierz</option>{options(teams.team_a)}</select></label>

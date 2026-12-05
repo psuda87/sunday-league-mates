@@ -48,8 +48,8 @@ export default function LineupPlayerProfile({context, memberId, onBack, backLabe
       <UltimatePlayerCard playerId={memberId} headingRef={heading} name={typeof p.display_name === 'string' && p.display_name.trim() ? p.display_name : p.nickname} jerseyNumber={p.jersey_number ?? undefined} portrait={photo ? {src: photo} : undefined} portraitFit="cover" portraitDescription="Zdjęcie profilowe"/>
       <section className="slm-player-stats slm-ultimate-summary" aria-label={stats ? 'Statystyki zawodnika' : 'Statystyki niedostępne'}><dl className="slm-ultimate-stats">{([['Mecze', stats?.played], ['Gole', stats?.goals], ['Asysty', stats?.assists], ['MVP', stats?.mvp]] as const).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value ?? '—'}</dd></div>)}</dl></section>
       {!stats && <p className="slm-muted">Statystyki zawodnika są niedostępne.</p>}
-      <MemberDebtPanel manager={manager} userId={userId} groupId={groupId} memberId={memberId}/>
       {badges && <BadgeList states={badges} own={memberId === userId}/>}
+      <MemberDebtPanel manager={manager} userId={userId} groupId={groupId} memberId={memberId}/>
     </>}
   </section>;
 }

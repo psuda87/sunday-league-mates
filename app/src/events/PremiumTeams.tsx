@@ -1,4 +1,5 @@
 import {useEffect, useId, useRef, useState} from 'react';
+import type {ReactNode} from 'react';
 import PremiumPitch from '../ui/PremiumPitch';
 import type {MatchEntry} from './premiumContracts';
 import type {LineupAction} from './lineupEditor';
@@ -8,8 +9,10 @@ import {usePremiumLineup} from './usePremiumLineup';
 import {useMvpGoldHolders} from '../rating/mvpGold';
 
 // Stage 1 pitch/editor; Stage 2A snapshots and explicit, versioned server writes.
-export default function PremiumTeams({eventId, participants, cancelled, canEdit = false, profileContext}: {
+export default function PremiumTeams({eventId, participants, cancelled, canEdit = false, profileContext, swap}: {
   eventId: string; participants: MatchEntry[]; cancelled: boolean; canEdit?: boolean; profileContext?: LineupProfileContext;
+  /** Zamiana pary dla oceniających; ładowana dopiero po wczytaniu składu. */
+  swap?: (version: number, reload: () => void) => ReactNode;
 }) {
   const goldHolders = useMvpGoldHolders();
   const alive = useRef(true), opening = useRef(0);
@@ -80,6 +83,7 @@ export default function PremiumTeams({eventId, participants, cancelled, canEdit 
         <div className="slm-lineup-confirm-actions"><button type="button" onClick={() => setConfirmRefresh(false)}>Zachowaj szkic</button>
         <button type="button" disabled={!!remote.state.pending} onClick={() => {setConfirmRefresh(false); void remote.reload();}}>Pobierz aktualny skład</button></div>
       </div>}
+      {snapshot && swap?.(snapshot.version, refresh)}
       {remote.verified && <>
         <p className="slm-teams-disclaimer">{snapshot?.version === 0 ? snapshot.can_write?'Propozycja składu · niezapisana':'Brak zapisanego składu' : snapshot?.can_write?'Zapisany skład · lokalna edycja':'Zapisany skład · tylko odczyt'}</p>
         {(cancelled || remote.closed) && <p role="status">{cancelled || remote.state.detail?.event.status === 'cancelled' ? 'Mecz anulowany' : 'Mecz zakończony'} · zapis składu jest zamknięty.</p>}

@@ -121,8 +121,11 @@ export default function MemberDebtPanel({manager,userId,groupId,memberId}:{manag
   {formError&&<p role="alert">{formError}</p>}
   {notice&&<p role="status">{notice}</p>}
  </>);
+ // Zwinięte domyślnie (prośba właściciela 2026-12-05); nagłówek pokazuje stan bez rozwijania.
+ const summary=state.phase==='loading'?'wczytywanie…':state.phase==='error'?'błąd odczytu':(state.debt.totalCents>0?`zaległość ${formatCents(state.debt.totalCents)}`:'brak zaległości')+(state.debt.pendingCount>0?' · wpłata czeka':'');
  return <section className="slm-member-debt" aria-label="Zadłużenie zawodnika" aria-busy={state.phase==='loading'}>
-  <h3>Zadłużenie</h3>
+  <details>
+  <summary><strong>Rozliczenia</strong> · {summary}</summary>
   {state.phase==='loading'&&<p role="status" className="slm-muted">Wczytywanie rozliczeń…</p>}
   {state.phase==='error'&&<><p role="alert">Nie udało się pobrać rozliczeń zawodnika.</p><button type="button" onClick={()=>setAttempt(n=>n+1)}>Spróbuj ponownie</button></>}
   {state.phase==='ready'&&(state.debt.totalCents>0
@@ -137,6 +140,7 @@ export default function MemberDebtPanel({manager,userId,groupId,memberId}:{manag
   {!open&&messages}
   {state.phase==='ready'&&<button type="button" className="slm-member-debt-open" onClick={()=>{setFormError('');setNotice('');setOpen(true);}}>Rozliczenie</button>}
   {state.phase!=='error'&&<p className="slm-muted slm-member-debt-note">Widoczne tylko dla administratora grupy.</p>}
+  </details>
  {open&&state.phase==='ready'&&createPortal(<div className="slm-member-debt-backdrop" onClick={e=>{if(e.target===e.currentTarget&&!deciding&&!saving)setOpen(false);}}><div role="dialog" aria-modal="true" aria-labelledby="slm-member-debt-title" className="slm-member-debt-dialog" onKeyDown={e=>{if(e.key==='Escape'&&!deciding&&!saving)setOpen(false);}}>
    <div className="slm-member-debt-dialog-head"><h2 id="slm-member-debt-title">Rozliczenie zawodnika</h2><button type="button" autoFocus aria-label="Zamknij rozliczenie" onClick={()=>setOpen(false)}>×</button></div>
    {state.debt.totalCents>0?<p className="slm-member-debt-total" data-state="owed"><strong>Zaległość: {formatCents(state.debt.totalCents)}</strong> · {state.debt.matches.length} {matchesWord(state.debt.matches.length)}</p>:<p className="slm-member-debt-total" data-state="clear"><strong>Brak zaległości</strong>{state.debt.creditCents>0&&<> · nadpłata {formatCents(state.debt.creditCents)}</>}</p>}

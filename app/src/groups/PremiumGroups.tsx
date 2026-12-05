@@ -42,8 +42,8 @@ export default function PremiumGroups({manager,userId}:{manager:SessionManager;u
  {profile.member.contact_phone&&<a className="slm-call" href={'tel:'+profile.member.contact_phone}>Zadzwoń</a>}
  <section className="slm-player-stats slm-ultimate-summary" aria-label={stats?'Statystyki zawodnika':'Statystyki niedostępne'}><dl className="slm-ultimate-stats">{[['Mecze',stats?.played],['Gole',stats?.goals],['Asysty',stats?.assists],['MVP',stats?.mvp]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value??'—'}</dd></div>)}</dl></section>
  {!stats&&<p className="slm-muted">Statystyki zawodnika są niedostępne.</p>}
- <MemberDebtPanel manager={manager} userId={userId} groupId={profile.groupId} memberId={profile.id}/>
  {badges&&<BadgeList states={badges} own={profile.id===userId}/>}
+ <MemberDebtPanel manager={manager} userId={userId} groupId={profile.groupId} memberId={profile.id}/>
  </>}</section>}
  </div></>;
 }
