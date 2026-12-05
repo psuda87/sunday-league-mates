@@ -6,10 +6,10 @@ import { demoBadgeStates } from './demoBadges';
 describe('BadgeList', () => {
   it('pokazuje zdobyte, a niezdobyte chowa pod „Pokaż pozostałe”', () => {
     render(<BadgeList states={[{ code: 'SLM-MAT-001', earnedAt: '2026-10-12T18:00:00Z' }, { code: 'SLM-MAT-050', current: 34 }]} />);
-    expect(screen.getByText('1/20')).toBeInTheDocument();
+    expect(screen.getByText('1/21')).toBeInTheDocument();
     expect(screen.getByText('Debiutant')).toBeVisible();
     expect(screen.getByText(/12\.10\.2026/)).toBeInTheDocument();
-    const toggle = screen.getByRole('button', { name: 'Pokaż pozostałe (19)' });
+    const toggle = screen.getByRole('button', { name: 'Pokaż pozostałe (20)' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect(screen.getByText('Weteran')).not.toBeVisible();
     fireEvent.click(toggle);

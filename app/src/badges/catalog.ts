@@ -41,6 +41,7 @@ export const BADGES: readonly BadgeDefinition[] = [
   def('SLM-ATT-020', 'Pewniak', '20 zapisów zakończonych grą.', 'activity', 20, 'zapisów'),
   def('SLM-REL-020', 'Niezawodny', '20 meczów bez nieobecności mimo zapisu i bez rezygnacji po 17:00.', 'activity', 20, 'meczów'),
   def('SLM-COM-001', 'Powrót króla', 'Powrót na boisko po co najmniej 60 dniach przerwy.', 'activity', 1, 'powrót'),
+  def('SLM-REF-010', 'Sędzia', '10 meczów, po których oceniłeś zawodników i wybrałeś MVP.', 'activity', 10, 'ocenionych meczów'),
   def('SLM-GST-010', 'Rekruter', '10 przyprowadzonych gości, którzy zagrali (każdy gość liczy się osobno).', 'community', 10, 'gości'),
   def('SLM-BEN-010', 'Wieczny rezerwowy', '10 zapisów na rezerwę.', 'humor', 10, 'zapisów na rezerwę'),
   def('SLM-PHX-005', 'Feniks', 'Wygrana po 5 porażkach z rzędu.', 'humor', 1, 'wygrana'),

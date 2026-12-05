@@ -89,6 +89,7 @@ describe('MatchRatingPanel', () => {
     const call = vi.fn(async (action: string) => { if (action === 'ratings_get') return base; throw new Error('x'); });
     render(<MatchRatingPanel manager={{ call } as unknown as SessionManager} userId="me" eventId="e1" />);
     await screen.findByText(/Ocenianie otwarte do/);
+    fireEvent.click(screen.getAllByRole('radio', { name: /MVP/ })[0]);
     fireEvent.click(screen.getByRole('button', { name: 'Zapisz oceny' }));
     fireEvent.click(screen.getByRole('button', { name: 'Tak, zapisz' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Nie udało się połączyć z serwerem ocen.');

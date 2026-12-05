@@ -99,6 +99,7 @@
       "threshold": null,
       "asset": "assets/badges/SLM-COM-001.webp"
     },
+    {"code": "SLM-REF-010", "name": "Sędzia", "category": "activity", "metric": "full_ballots", "threshold": 10, "asset": "assets/badges/SLM-REF-010.webp"},
     {
       "code": "SLM-GST-010",
       "name": "Rekruter",

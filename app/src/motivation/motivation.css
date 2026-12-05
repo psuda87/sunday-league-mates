@@ -1,0 +1,6 @@
+.slm-rate-reminder { z-index: 1000; }
+.slm-referee-tag { display: inline-flex; width: 1em; height: 1em; margin-left: 4px; vertical-align: -0.1em; }
+.slm-referee-tag svg { width: 100%; height: 100%; fill: currentColor; }
+.slm-referee-tag circle { fill: var(--ion-background-color); }
+.slm-swap label { display: grid; gap: 4px; margin-bottom: 8px; }
+.slm-swap select, .slm-swap button { min-height: 44px; }

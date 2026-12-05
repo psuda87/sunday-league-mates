@@ -5,6 +5,7 @@ import { scoreWarnings } from './ratingContracts';
 import type { MatchRatingState, Team } from './ratingContracts';
 import { useMatchRating } from './useMatchRating';
 import { useRatingsRefresh } from './RatingProvider';
+import { useMotivationRefresh } from '../motivation/MotivationProvider';
 import './ratingPanel.css';
 
 const SCORES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -26,6 +27,7 @@ function Result({ state }: { state: MatchRatingState }) {
 export default function MatchRatingPanel({ manager, userId, eventId, active = true }: { manager: SessionManager; userId: string; eventId: string; active?: boolean }) {
   const api = useMatchRating(manager, eventId, active);
   const refreshRatings = useRatingsRefresh();
+  const refreshMotivation = useMotivationRefresh();
   const s = api.state;
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [mvp, setMvp] = useState<string | null>(null);
@@ -111,11 +113,12 @@ export default function MatchRatingPanel({ manager, userId, eventId, active = tr
         <legend>Akcja meczu — która drużyna?</legend>
         <div className="slm-rating-teams" role="radiogroup" aria-label="Akcja meczu">{(['a', 'b'] as const).map(t => <button key={t} type="button" role="radio" aria-checked={action === t} onClick={() => setAction(action === t ? null : t)}>{teamName(t)}</button>)}</div>
       </fieldset>}
-      {!confirm ? <button type="button" className="slm-rating-submit" disabled={api.pending} onClick={() => setConfirm(true)}>Zapisz oceny</button>
+      {others.length > 0 && !mvp && <p className="slm-rating-note">Wybierz MVP, aby zapisać oceny.</p>}
+      {!confirm ? <button type="button" className="slm-rating-submit" disabled={api.pending || (others.length > 0 && !mvp)} onClick={() => setConfirm(true)}>Zapisz oceny</button>
         : <div role="alertdialog" aria-label="Potwierdzenie ocen" className="slm-rating-confirm">
           <p>Po zapisaniu nie zmienisz już ocen ani głosów w tym meczu. Zapisać?</p>
           <button type="button" onClick={() => setConfirm(false)}>Wróć</button>
-          <button type="button" className="slm-rating-submit" disabled={api.pending} onClick={() => void api.rate({ ratings, mvp_user: mvp, action_team: action })}>Tak, zapisz</button>
+          <button type="button" className="slm-rating-submit" disabled={api.pending || (others.length > 0 && !mvp)} onClick={() => void api.rate({ ratings, mvp_user: mvp, action_team: action }).then(saved => { if (saved) refreshMotivation(); })}>Tak, zapisz</button>
         </div>}
     </>}
   </section>;
