@@ -101,6 +101,7 @@ export default function MatchRatingPanel({ manager, userId, eventId, active = tr
     {canBallot && <>
       <fieldset className="slm-rating-block" disabled={api.pending}>
         <legend>Oceń zawodników (1–10)</legend>
+        {others.length > 0 && <p className="slm-rating-note">Do odznaki i zamiany w składach liczy się MVP i ocena ponad połowy zawodników.</p>}
         {others.length === 0 && <p className="slm-rating-note">Brak innych zawodników do oceny.</p>}
         <ul className="slm-rating-list">{others.map(p => <li key={p.user_id}>
           <div className="slm-rating-who"><strong>{p.display_name}</strong><small>{teamName(p.team)}</small>

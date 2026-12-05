@@ -63,11 +63,13 @@ begin
   raise exception 'not_blocked';
  exception when others then perform pg_temp.verify(sqlerrm='mvp_delay','guest blocked: '||sqlerrm);end;
  perform pg_temp.verify(not(pg_temp.m(1,'event',pg_temp.ev('future'))->'swap'->>'allowed')::boolean,'no swap without rating');
- perform pg_temp.call(1,'rate',pg_temp.ev('m1',jsonb_build_object('ratings',jsonb_build_object(u2,8),'mvp_user',u2)));
+ perform pg_temp.call(1,'rate',pg_temp.ev('m1',jsonb_build_object('ratings',jsonb_build_object(u2,8,u3,7),'mvp_user',u2)));
+ perform pg_temp.call(2,'rate',pg_temp.ev('m1',jsonb_build_object('ratings',jsonb_build_object(u1,8),'mvp_user',u1)));
+ perform pg_temp.verify(not slm_private.motivation_rated(pg_temp.tid('m1'),u2),'one of three is not more than half');
  perform pg_temp.verify(slm_private.motivation_signup_from(pg_temp.tid('future'),u1) is null,'voting lifts delay');
  perform pg_temp.verify(jsonb_array_length(pg_temp.m(1,'overview')->'pending')=0,'nothing pending after vote');
  perform pg_temp.verify(not slm_private.motivation_referee(u1),'one rated match is not enough for whistle');
- perform pg_temp.verify((select b_progress from slm_private.badge_progress(u1) where b_code='SLM-REF-010')=1,'badge progress');
+ perform pg_temp.verify((select b_progress from slm_private.badge_progress(u1) where b_code='SLM-RAT-001')=1,'badge progress');
  s:=pg_temp.m(1,'event',pg_temp.ev('future'));
  perform pg_temp.verify((s->'swap'->>'allowed')::boolean,'rater may swap');
  select team_a[1],team_b[1],version into a,b,v from public.slm_match_lineups where event_id=pg_temp.tid('future');

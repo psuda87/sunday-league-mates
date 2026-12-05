@@ -1,5 +1,5 @@
 -- Motywacja do ocen (decyzje właściciela 2026-12-05): MVP obowiązkowe w ocenie, opóźnienie zapisów do 48 h przed meczem,
--- odznaka „Sędzia” (10 ocenionych meczów), gwizdek (4 z ostatnich 5), przypomnienie w aplikacji, zamiana pary w składach.
+-- odznaka „Oko Trenera” (10 ocenionych meczów), gwizdek (4 z ostatnich 5), przypomnienie w aplikacji, zamiana pary w składach.
 begin;
 create table public.slm_motivation_config(
  singleton boolean primary key default true check(singleton),
@@ -29,11 +29,12 @@ language sql stable security invoker set search_path='' as $$
  where e.id=p_event order by p.starts_at desc,p.id desc limit 1;
 $$;
 
--- Ocena „pełna”: oceny zawodników i głos MVP.
+-- Ocena „pełna”: głos MVP i oceny ponad połowy pozostałych zawodników.
 create function slm_private.motivation_rated(p_event uuid,p_user uuid) returns boolean
 language sql stable security invoker set search_path='' as $$
  select exists(select 1 from public.slm_match_votes v where v.event_id=p_event and v.voter_id=p_user and v.mvp_user is not null)
-  and exists(select 1 from public.slm_match_ratings r where r.event_id=p_event and r.rater_id=p_user);
+  and 2*(select count(*) from public.slm_match_ratings r where r.event_id=p_event and r.rater_id=p_user)
+   >(select count(*) from slm_private.rating_participants(p_event) x where x.user_id<>p_user);
 $$;
 
 -- Od kiedy zawodnik bez głosu MVP może się zapisać; null = bez ograniczenia.
@@ -70,11 +71,11 @@ begin
  n:='insert into public.slm_match_votes(event_id,voter_id,mvp_user,action_team) values(e.id,p_user,mvp,team);';
  if (length(d)-length(replace(d,n,'')))/length(n)<>1 then raise exception 'motivation_rating_contract_changed';end if;
  execute replace(d,n,'if mvp is null and exists(select 1 from slm_private.rating_participants(e.id) x where x.user_id<>p_user) then raise exception ''mvp_required'';end if;'||E'\n  '||n);
- -- Odznaka SLM-REF-010 „Sędzia”; liczą się też oceny oddane wcześniej.
+ -- Odznaka SLM-RAT-001 „Oko Trenera”; liczą się też oceny oddane wcześniej.
  d:=pg_get_functiondef('slm_private.badge_progress(uuid)'::regprocedure);
  n:='end $function$';
  if (length(d)-length(replace(d,n,'')))/length(n)<>1 then raise exception 'motivation_badge_contract_changed';end if;
- execute replace(d,n,$blk$ b_group:=null;b_event:=null;b_code:='SLM-REF-010';b_threshold:=10;
+ execute replace(d,n,$blk$ b_group:=null;b_event:=null;b_code:='SLM-RAT-001';b_threshold:=10;
  select least(count(*),10)::integer into b_progress from public.slm_match_votes v
   where v.voter_id=p_user and slm_private.motivation_rated(v.event_id,p_user);
  return next;
