@@ -1,5 +1,7 @@
 # Motywacja do ocen — 2026-12-05 (WDROŻONE)
 
+Poprawka (prośba właściciela 2026-12-05): usunięte z ekranu blokowanie zamian przez administratora i historia zamian; ramkę „Zamiana w składach” widzi tylko oceniający, który może teraz zamienić parę. Akcja `lock` w backendzie została, ale aplikacja jej nie używa.
+
 MVP wymagane w ocenie; brak głosu = zapis na następny mecz grupy dopiero 48 h przed; odznaka SLM-RAT-001 „Oko Trenera” (10 ocen: MVP i ponad połowa zawodników; ten sam warunek dla gwizdka i zamiany); gwizdek (4 z 5); okienko przypominające; jedna zamiana pary dla oceniających (do 2 h przed, blokada admina; cofnięcie = zwykła edycja składu).
 
 Wdrożone za zgodą właściciela: funkcja Edge `accounts` v34, migracja `rating_motivation` na produkcji, `main` b3f1065 (Vercel READY). Testy: Vitest, tsc, lint 0 błędów, `npm run build`, `tests/rating_motivation.sql` na lokalnym PostgreSQL 16 z atrapami Auth/cron/vault. `tests/rating_module.sql` kończy się błędem `e.id is ambiguous` w ostatnim bloku także bez nowej migracji (do sprawdzenia). `typecheck:edge`: 8 błędów, tyle samo bez zmian. Ręcznie: nie testowano. Znane ograniczenie: kto zapisał się przed końcem poprzedniego meczu, zachowuje miejsce.
