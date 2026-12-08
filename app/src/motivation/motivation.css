@@ -4,5 +4,5 @@
 .slm-referee-tag circle { fill: var(--ion-background-color); }
 .slm-swap label { display: grid; gap: 4px; margin-bottom: 8px; }
 .slm-swap select, .slm-swap button { min-height: 44px; }
-.slm-premium-events .slm-swap button { padding: 8px 16px; border: 1px solid var(--slm-gold); border-radius: 10px; background: var(--slm-panel); color: var(--slm-gold); font: inherit; font-weight: 600; cursor: pointer; }
-.slm-premium-events .slm-swap button:disabled { opacity: .5; cursor: not-allowed; }
+
+
