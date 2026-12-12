@@ -60,14 +60,6 @@
       "asset": "assets/badges/SLM-TOP-001.webp"
     },
     {
-      "code": "SLM-AST-100",
-      "name": "Asystent",
-      "category": "results",
-      "metric": "assists",
-      "threshold": 100,
-      "asset": "assets/badges/SLM-AST-100.webp"
-    },
-    {
       "code": "SLM-WIN-005",
       "name": "Niezwyciężony",
       "category": "results",

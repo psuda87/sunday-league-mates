@@ -40,7 +40,7 @@ export default function PremiumGroups({manager,userId}:{manager:SessionManager;u
  <UltimatePlayerCard playerId={profile.id} name={profile.member.display_name??profile.member.nickname} jerseyNumber={profile.member.jersey_number??undefined} portrait={world.players.find(p=>p.id===profile.id)?.portrait} portraitFit="cover" portraitDescription="Zdjęcie profilowe"/>
  <p className="slm-muted">Pseudonim: {profile.member.nickname}</p>{profile.member.full_name&&<p>Dane udostępnione: {profile.member.full_name}</p>}{!profile.member.full_name&&profile.member.first_name&&<p>Imię: {profile.member.first_name}</p>}
  {profile.member.contact_phone&&<a className="slm-call" href={'tel:'+profile.member.contact_phone}>Zadzwoń</a>}
- <section className="slm-player-stats slm-ultimate-summary" aria-label={stats?'Statystyki zawodnika':'Statystyki niedostępne'}><dl className="slm-ultimate-stats">{[['Mecze',stats?.played],['Gole',stats?.goals],['Asysty',stats?.assists],['MVP',stats?.mvp]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value??'—'}</dd></div>)}</dl></section>
+ <section className="slm-player-stats slm-ultimate-summary" aria-label={stats?'Statystyki zawodnika':'Statystyki niedostępne'}><dl className="slm-ultimate-stats">{[['Mecze',stats?.played],['Gole',stats?.goals],['MVP',stats?.mvp]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value??'—'}</dd></div>)}</dl></section>
  {!stats&&<p className="slm-muted">Statystyki zawodnika są niedostępne.</p>}
  {badges&&<BadgeList states={badges} own={profile.id===userId}/>}
  <MemberDebtPanel manager={manager} userId={userId} groupId={profile.groupId} memberId={profile.id}/>

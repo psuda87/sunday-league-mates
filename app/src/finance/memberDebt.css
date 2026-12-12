@@ -33,3 +33,6 @@
 .slm-member-debt-dialog .slm-member-debt-form label,.slm-member-debt-dialog .slm-member-debt-amount {display:grid;gap:4px;font-size:.85rem;}
 .slm-member-debt-dialog input {min-height:44px;box-sizing:border-box;padding:8px 12px;border:1px solid var(--slm-border,rgba(255,255,255,.14));border-radius:10px;background:transparent;color:inherit;font:inherit;}
 .slm-member-debt summary { min-height: 44px; align-content: center; cursor: pointer; }
+.slm-member-debt-history {margin-top:12px;border:1px solid var(--slm-border,rgba(255,255,255,.14));border-radius:12px;padding:0 12px;}
+.slm-member-debt-history > summary {cursor:pointer;padding:10px 0;font-weight:600;min-height:24px;}
+.slm-member-debt-history[open] > summary {border-bottom:1px solid var(--slm-border,rgba(255,255,255,.14));}

@@ -13,11 +13,11 @@ export const RATING_FORMULA_VERSION = '0.2';
 export const ROLLING_STEP = 0.1;
 export const MIN_BALLOTS_PER_MATCH = 2;
 export const MONTHLY_BONUS_MAX = 0.6;
-export const BONUS_SPLIT = { mvp: 0.3, goalsAssists: 0.12, action: 0.1, attendance: 0.08 } as const;
+export const BONUS_SPLIT = { mvp: 0.3, goals: 0.12, action: 0.1, attendance: 0.08 } as const;
 /** Pełna premia MVP przy średnio 1 MVP na 2 mecze. */
 export const MVP_RATE_FOR_MAX = 0.5;
-/** Malejąca korzyść: ok. 63% premii przy 4 golach+asystach na mecz. */
-export const GOALS_ASSISTS_SCALE = 4;
+/** Malejąca korzyść: ok. 63% premii przy 4 golach na mecz. Asysty wycofane z aplikacji (2026-12-11). */
+export const GOALS_SCALE = 4;
 export const MIN_SIGNUPS_FOR_ATTENDANCE = 2;
 
 const round3 = (value: number) => Math.round(value * 1000) / 1000;
@@ -33,7 +33,7 @@ export function rollingStep(current: number, ballots: readonly number[]): number
 
 export interface MonthStats {
   played: number; signed: number; reserve: number;
-  goals: number; assists: number; mvpUnits: number; actionWins: number;
+  goals: number; mvpUnits: number; actionWins: number;
 }
 
 /** Premia za miesiąc: tylko dodatnia, najwyżej +0,6; bez rozegranego meczu brak premii. */
@@ -42,7 +42,7 @@ export function monthlyBonus(month: MonthStats): number {
   const signups = month.signed + month.reserve;
   const bonus =
     BONUS_SPLIT.mvp * unit(month.mvpUnits / (month.played * MVP_RATE_FOR_MAX)) +
-    BONUS_SPLIT.goalsAssists * (1 - Math.exp(-(Math.max(0, month.goals + month.assists) / month.played) / GOALS_ASSISTS_SCALE)) +
+    BONUS_SPLIT.goals * (1 - Math.exp(-(Math.max(0, month.goals) / month.played) / GOALS_SCALE)) +
     BONUS_SPLIT.action * unit(month.actionWins / month.played) +
     (signups >= MIN_SIGNUPS_FOR_ATTENDANCE ? BONUS_SPLIT.attendance * unit((month.played + month.reserve) / signups) : 0);
   return Math.min(MONTHLY_BONUS_MAX, Math.max(0, round3(bonus)));

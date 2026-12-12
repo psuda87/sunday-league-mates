@@ -85,7 +85,7 @@ it('binds original own-profile controls only; identifiers/photo/number are read-
  const world=initialWorld();render(<DemoProfile world={world} id={world.userId} personal personalProfile={binding} dispatch={dispatch}/>);
  expect(screen.getByRole('heading',{name:'Testowy Zawodnik'})).toBeTruthy();
  expect(document.querySelector('.slm-ultimate-portrait')).toHaveAttribute('data-portrait','initials');
- expect([...document.querySelectorAll('.slm-ultimate-stats dd')].map(node=>node.textContent)).toEqual(['—','—','—','—']);
+ expect([...document.querySelectorAll('.slm-ultimate-stats dd')].map(node=>node.textContent)).toEqual(['—','—','—']);
  expect(screen.getByRole('button',{name:'Zmień zdjęcie'})).toBeDisabled();
  fireEvent.click(screen.getByRole('button',{name:'Edytuj profil'}));
  expect(screen.getByLabelText('Login / pseudonim')).toHaveAttribute('readonly');

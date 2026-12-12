@@ -8,8 +8,8 @@ const base: MatchRatingState = {
   event_id: 'e1', phase: 'open', closes_at: '2026-11-16T20:00:00Z', can_rate: true,
   participants: [{ user_id: 'me', team: 'a', display_name: 'Ja' }, { user_id: 'u2', team: 'a', display_name: 'Adam' }, { user_id: 'u3', team: 'b', display_name: 'Bregul' }],
   gold_user: null,
-  my: { submitted: false, ratings: {}, mvp_user: null, action_team: null, goals: 0, assists: 0 },
-  score: null, reported: { goals_a: 0, goals_b: 0, assists_a: 0, assists_b: 0 }, result: null,
+  my: { submitted: false, ratings: {}, mvp_user: null, action_team: null, goals: 0 },
+  score: null, reported: { goals_a: 0, goals_b: 0 }, result: null,
 };
 function setup(state: MatchRatingState, reply: (action: string, body: Record<string, unknown>) => MatchRatingState = () => state) {
   const call = vi.fn(async (action: string, body: Record<string, unknown> = {}) => (action === 'ratings_get' ? state : reply(action, body)));
@@ -43,7 +43,7 @@ describe('MatchRatingPanel', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('Oceny zapisane');
   });
   it('saves own goals and assists and the final score, and shows a discrepancy as information only', async () => {
-    const after: MatchRatingState = { ...base, score: { a: 1, b: 0, changed_at: '2026-11-14T20:00:00Z', changed_by: 'Adam' }, reported: { goals_a: 3, goals_b: 0, assists_a: 0, assists_b: 0 } };
+    const after: MatchRatingState = { ...base, score: { a: 1, b: 0, changed_at: '2026-11-14T20:00:00Z', changed_by: 'Adam' }, reported: { goals_a: 3, goals_b: 0 } };
     const call = setup(base, () => after);
     await screen.findByText(/Ocenianie otwarte do/);
     fireEvent.change(screen.getByLabelText('Gole'), { target: { value: '3' } });
@@ -65,7 +65,7 @@ describe('MatchRatingPanel', () => {
     fireEvent.change(screen.getByLabelText('Gole'), { target: { value: '2' } });
     fireEvent.click(screen.getByRole('button', { name: 'Zapisz' }));
     await waitFor(() => expect(call).toHaveBeenCalledWith('ratings_stats', { event_id: 'e1', goals: 2, assists: 0 }));
-    expect(await screen.findByRole('status')).toHaveTextContent('Gole i asysty zapisane');
+    expect(await screen.findByRole('status')).toHaveTextContent('Gole zapisane');
     expect(call).not.toHaveBeenCalledWith('ratings_rate', expect.anything());
     expect(screen.getAllByRole('radio', { name: '9' })[0]).toHaveAttribute('aria-checked', 'true');
     expect(screen.getAllByRole('radio', { name: 'MVP' })[1]).toBeChecked();

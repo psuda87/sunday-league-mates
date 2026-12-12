@@ -32,13 +32,13 @@ export default function MatchRatingPanel({ manager, userId, eventId, active = tr
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [mvp, setMvp] = useState<string | null>(null);
   const [action, setAction] = useState<Team | null>(null);
-  const [goals, setGoals] = useState('0'), [assists, setAssists] = useState('0');
+  const [goals, setGoals] = useState('0');
   const [scoreA, setScoreA] = useState(''), [scoreB, setScoreB] = useState('');
   const [confirm, setConfirm] = useState(false), [showHelp, setShowHelp] = useState(false);
   // Każda sekcja (głos, gole i asysty, wynik) ma własny szkic i resetuje go tylko wtedy, gdy zmieni się jej własna kopia z serwera.
   // Dzięki temu zapis bramek nie kasuje niezapisanych ocen i odwrotnie.
   const ballotStamp = s ? JSON.stringify([s.event_id, s.my.submitted, s.my.ratings, s.my.mvp_user, s.my.action_team]) : '';
-  const statsStamp = s ? JSON.stringify([s.event_id, s.my.goals, s.my.assists]) : '';
+  const statsStamp = s ? JSON.stringify([s.event_id, s.my.goals]) : '';
   const scoreStamp = s ? JSON.stringify([s.event_id, s.score]) : '';
   useEffect(() => {
     if (!s) return;
@@ -47,7 +47,7 @@ export default function MatchRatingPanel({ manager, userId, eventId, active = tr
   }, [ballotStamp]);
   useEffect(() => {
     if (!s) return;
-    setGoals(String(s.my.goals)); setAssists(String(s.my.assists));
+    setGoals(String(s.my.goals));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset the goals draft only when its server copy changes
   }, [statsStamp]);
   useEffect(() => {
@@ -89,11 +89,10 @@ export default function MatchRatingPanel({ manager, userId, eventId, active = tr
     {s.phase === 'open' && !s.can_rate && <p className="slm-rating-note">Oceniać mogą tylko zawodnicy, którzy zagrali w tym meczu.</p>}
     {s.phase === 'open' && s.can_rate && <>
       <fieldset className="slm-rating-block" disabled={api.pending}>
-        <legend>Twoje gole i asysty</legend>
+        <legend>Twoje gole</legend>
         <div className="slm-rating-score">
           <label>Gole<input inputMode="numeric" value={goals} onChange={e => setGoals(e.target.value.replace(/\D/g, '').slice(0, 2))} /></label>
-          <label>Asysty<input inputMode="numeric" value={assists} onChange={e => setAssists(e.target.value.replace(/\D/g, '').slice(0, 2))} /></label>
-          <button type="button" onClick={() => void api.saveStats(count(goals), count(assists)).then(saved => { if (saved) refreshRatings(); })}>Zapisz</button>
+          <button type="button" onClick={() => void api.saveStats(count(goals)).then(saved => { if (saved) refreshRatings(); })}>Zapisz</button>
         </div>
       </fieldset>
     </>}
