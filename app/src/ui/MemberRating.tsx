@@ -5,5 +5,5 @@ import { usePlayerRating } from '../rating/RatingProvider';
 export default function MemberRating({ id }: { id?: string | null }) {
   const rating = usePlayerRating(id)?.rating;
   if (rating === undefined) return null;
-  return <span className="slm-member-rating"><RatingStars rating={rating} size={13} /></span>;
+  return <span className="slm-member-rating"><RatingStars rating={rating} size={13} flat /></span>;
 }
