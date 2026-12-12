@@ -8,12 +8,13 @@ export const ARC_OFFSETS = [0, 5, 8, 5, 0] as const;
 const ROTATION = [-12, -6, 0, 6, 12] as const;
 
 /** Pięć gwiazdek pod nazwą zawodnika: bez opisu, wypełnienie proporcjonalne (z połówkami); 7/10 = 3,5. */
-export default function RatingStars({ rating, size = 28 }: { rating: number; size?: number }) {
+/** `flat`: gwiazdki w jednej linii (listy zawodników), bez łuku i obrotu; wysokość równa rozmiarowi gwiazdki. */
+export default function RatingStars({ rating, size = 28, flat = false }: { rating: number; size?: number; flat?: boolean }) {
   const uid = useId();
   const fills = starFills(rating);
   const step = size * 1.05;
   const width = step * 5;
-  const height = size + ARC_OFFSETS[2] * (size / 24);
+  const height = flat ? size : size + ARC_OFFSETS[2] * (size / 24);
   return (
     <svg className="slm-rating-stars" role="img" aria-label={`Ocena ${formatRating(rating)} na 10`} width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
       <defs>
@@ -22,9 +23,9 @@ export default function RatingStars({ rating, size = 28 }: { rating: number; siz
         </linearGradient>
       </defs>
       {fills.map((fill, i) => {
-        const x = i * step, y = ARC_OFFSETS[i] * (size / 24), scale = size / 24, clip = `${uid}-s${i}`;
+        const x = i * step, y = flat ? 0 : ARC_OFFSETS[i] * (size / 24), scale = size / 24, rotate = flat ? 0 : ROTATION[i], clip = `${uid}-s${i}`;
         return (
-          <g key={i} data-fill={fill} transform={`translate(${x} ${y}) rotate(${ROTATION[i]} ${size / 2} ${size / 2}) scale(${scale})`}>
+          <g key={i} data-fill={fill} transform={`translate(${x} ${y}) rotate(${rotate} ${size / 2} ${size / 2}) scale(${scale})`}>
             <clipPath id={clip}><rect x="0" y="0" width={24 * fill} height="24" /></clipPath>
             <path className="slm-rating-star-bg" d={STAR} />
             <path className="slm-rating-star-fill" d={STAR} clipPath={`url(#${clip})`} fill={`url(#${uid}-gold)`} />
