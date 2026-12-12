@@ -75,6 +75,11 @@ li.slm-live-entry[data-mvp-gold="true"] { padding-block: 8px; }
 .slm-premium-events li.slm-live-entry .slm-demo-person-meta > :not(strong):not(.slm-call) { order: 2; flex: 1 1 100%; }
 .slm-premium-events li.slm-live-entry .slm-demo-person-meta > strong { display: block; }
 .slm-premium-events li.slm-live-entry .slm-member-stats { margin-right: 4px; }
+/* Zwarty wiersz uczestnika: mniejszy padding, niższy przycisk z imieniem, gwiazdki tuż pod pseudonimem. */
+.slm-premium-events .slm-roster-group .slm-roster-list > li.slm-live-entry { padding-block: 6px; min-height: 0; }
+.slm-premium-events li.slm-live-entry .slm-demo-person-meta { row-gap: 0; line-height: 1.25; }
+.slm-premium-events li.slm-live-entry .slm-participant-profile-link { min-height: 24px; display: inline-flex; align-items: center; }
+.slm-premium-events li.slm-live-entry .slm-member-rating { margin: 0; }
 
 /* Refleks także w kółku z inicjałami / zdjęciem w złotym wierszu (lista meczu i grupy). */
 li[data-mvp-gold="true"] .slm-roster-avatar, li[data-mvp-gold="true"] .slm-player-avatar { position: relative; overflow: hidden; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--slm-mvp-gold-2), 0 0 8px rgba(232, 193, 90, .6); }
