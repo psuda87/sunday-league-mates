@@ -36,7 +36,6 @@ export const BADGES: readonly BadgeDefinition[] = [
   def('SLM-YRS-2027', 'Regularny 2027', 'Co najmniej 80% meczów grupy w 2027 roku.', 'attendance', 80, '% meczów grupy', 'per_group'),
   def('SLM-GOL-100', 'Snajper', '100 goli (liczone mecze, w których bramki zgadzają się z wynikiem).', 'results', 100, 'goli'),
   def('SLM-TOP-001', 'Król strzelców', 'Najwięcej goli w grupie w roku kalendarzowym.', 'results', 1, 'tytuł', 'per_group', true),
-  def('SLM-AST-100', 'Asystent', '100 asyst (liczone mecze, w których bramki zgadzają się z wynikiem).', 'results', 100, 'asyst'),
   def('SLM-WIN-005', 'Niezwyciężony', '5 wygranych meczów z rzędu.', 'results', 5, 'wygranych z rzędu'),
   def('SLM-ATT-020', 'Pewniak', '20 zapisów zakończonych grą.', 'activity', 20, 'zapisów'),
   def('SLM-REL-020', 'Niezawodny', '20 meczów bez nieobecności mimo zapisu i bez rezygnacji po 17:00.', 'activity', 20, 'meczów'),

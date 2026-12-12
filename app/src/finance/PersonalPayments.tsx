@@ -15,6 +15,7 @@ function OwnPaymentForm({manager,userId,group,onChanged,onRefresh,refreshVersion
  const [tab,setTab]=useState<'pay'|'history'>('pay'),[amount,setAmount]=useState(''),[eventId,setEventId]=useState(''),[error,setError]=useState('');
  const choices=f.own?paymentChoices(f.own):[];
  const title=(id:string)=>group.events.find(e=>e.id===id)?.name??'Mecz — szczegóły niedostępne';
+ const when=(id?:string|null)=>{const at=id?group.events.find(e=>e.id===id)?.starts_at:undefined;return at?` · ${matchDate(at)}`:'';};
  const pending=f.own?.payments.filter(p=>p.status==='pending')??[];
  const selected=choices.find(d=>d.event_id===eventId);
  const stale=!!eventId&&!selected;
@@ -44,7 +45,7 @@ function OwnPaymentForm({manager,userId,group,onChanged,onRefresh,refreshVersion
      {stale&&<p role="status">Poprzednio wybrany mecz nie jest już dostępny. Wybierz ponownie.</p>}
      <button type="submit" disabled={f.busy||stale||!amount||!eventId&&pending.length>0}>Zgłoś do zatwierdzenia</button>
     </form>:<p>Wszystkie należności są opłacone. Nie ma wpłaty do zgłoszenia.{pending.some(p=>!isSettledReport(f.own!,p))&&' Osobne oczekujące zgłoszenia pokazano powyżej; nie są potwierdzeniem opłacenia meczu.'}</p>}
-   </div>:<div role="tabpanel" aria-label="Moja historia wpłat"><h3>Historia wpłat</h3>{!f.own.payments.length&&<p>Brak wpłat.</p>}{f.own.payments.map(p=><article className="slm-payment-card" key={p.id}><p>{p.event_id?title(p.event_id):'Wpłata ogólna'} · {formatCents(p.corrected_amount_cents)} · {isSettledReport(f.own!,p)?'Nieaktualne zgłoszenie — należność już opłacona':receiptStatus(p)}</p></article>)}</div>}
+   </div>:<div role="tabpanel" aria-label="Moja historia wpłat"><h3>Historia wpłat</h3>{!f.own.payments.length&&<p>Brak wpłat.</p>}{f.own.payments.map(p=><article className="slm-payment-card" key={p.id}><p>{p.event_id?title(p.event_id):'Wpłata ogólna'}{when(p.event_id)} · {formatCents(p.corrected_amount_cents)} · {isSettledReport(f.own!,p)?'Nieaktualne zgłoszenie — należność już opłacona':receiptStatus(p)}</p></article>)}</div>}
   </>}
  </div>;
 }

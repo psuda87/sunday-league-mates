@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BONUS_SPLIT, MONTHLY_BONUS_MAX, RATING_FORMULA_VERSION, applyBonus, monthlyBonus, rollingStep } from './ratingFormula';
 import type { MonthStats } from './ratingFormula';
 
-const month = (over: Partial<MonthStats>): MonthStats => ({ played: 4, signed: 4, reserve: 0, goals: 0, assists: 0, mvpUnits: 0, actionWins: 0, ...over });
+const month = (over: Partial<MonthStats>): MonthStats => ({ played: 4, signed: 4, reserve: 0, goals: 0, mvpUnits: 0, actionWins: 0, ...over });
 
 describe('rating formula 0.2 (mirrors the SQL settlement)', () => {
   it('is version 0.2 and the bonus parts add up to the monthly maximum', () => {
@@ -22,10 +22,10 @@ describe('rating formula 0.2 (mirrors the SQL settlement)', () => {
     expect(rollingStep(9.99, [10, 10])).toBeLessThanOrEqual(10);
     expect(rollingStep(1, [1, 1])).toBe(1);
   });
-  it('matches the SQL example: one match, Gold, 2 goals + 1 assist, winning action, one sign-up', () => {
-    const bonus = monthlyBonus({ played: 1, signed: 1, reserve: 0, goals: 2, assists: 1, mvpUnits: 1, actionWins: 1 });
-    expect(bonus).toBe(Math.round((0.3 + 0.12 * (1 - Math.exp(-0.75)) + 0.1) * 1000) / 1000);
-    expect(applyBonus(7.2, bonus)).toBe(7.663);
+  it('matches the SQL example: one match, Gold, 2 goals, winning action, one sign-up', () => {
+    const bonus = monthlyBonus({ played: 1, signed: 1, reserve: 0, goals: 2, mvpUnits: 1, actionWins: 1 });
+    expect(bonus).toBe(Math.round((0.3 + 0.12 * (1 - Math.exp(-0.5)) + 0.1) * 1000) / 1000);
+    expect(applyBonus(7.2, bonus)).toBe(7.647);
   });
   it('never exceeds +0.6 and gives nothing without a played match', () => {
     expect(monthlyBonus(month({ mvpUnits: 99, goals: 999, actionWins: 99 }))).toBeLessThanOrEqual(0.6);

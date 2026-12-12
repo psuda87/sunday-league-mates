@@ -101,15 +101,18 @@ export default function MemberDebtPanel({manager,userId,groupId,memberId}:{manag
   }finally{setSaving(false);}
  }
  if(state.key!==key||state.phase==='hidden')return null;
- const paymentsList=(<>
-  {state.phase==='ready'&&state.debt.payments.length>0&&<ul className="slm-member-debt-payments" aria-label="Wpłaty zawodnika">{state.debt.payments.map(p=>{const pend=p.status==='pending';return <li key={p.id}>
+ const payRow=(p:Receipt)=>{const pend=p.status==='pending';return <li key={p.id}>
    <span>{formatCents(p.corrected_amount_cents)} · {pend?'zgłoszona, czeka na decyzję':'zaksięgowana'}</span>
    <label className="slm-member-debt-amount">Kwota (zł)<input inputMode="decimal" value={typed[p.id]??(p.corrected_amount_cents/100).toFixed(2).replace('.',',')} onChange={e=>setTyped(t=>({...t,[p.id]:e.target.value}))} disabled={!!deciding}/></label>
    <span className="slm-member-debt-actions">{pend
     ?<><button type="button" disabled={!!deciding} onClick={()=>{void decide('accept_payment',p);}}>Zatwierdź</button><button type="button" disabled={!!deciding} onClick={()=>{void decide('reject_payment',p);}}>Odrzuć</button></>
     :<><button type="button" disabled={!!deciding} onClick={()=>{void decide('correct_payment',p);}}>Popraw kwotę</button><button type="button" disabled={!!deciding} onClick={()=>{void decide('cancel_payment',p);}}>Cofnij</button></>}</span>
-  </li>;})}</ul>}
- </>);
+  </li>;};
+ // Zgłoszenia czekające na decyzję zostają na wierzchu; zaksięgowane trafiają do zwiniętej historii pod formularzem.
+ const allPayments=state.phase==='ready'?state.debt.payments:[];
+ const pendingPayments=allPayments.filter(p=>p.status==='pending'),bookedPayments=allPayments.filter(p=>p.status!=='pending');
+ const paymentsList=pendingPayments.length>0?<ul className="slm-member-debt-payments" aria-label="Zgłoszone wpłaty zawodnika">{pendingPayments.map(payRow)}</ul>:null;
+ const historyList=bookedPayments.length>0?<details className="slm-member-debt-history"><summary>Historia wpłat ({bookedPayments.length})</summary><ul className="slm-member-debt-payments" aria-label="Historia wpłat zawodnika">{bookedPayments.map(payRow)}</ul></details>:null;
  const recordForm=(<>
   {state.phase==='ready'&&state.debt.pendingCount===0&&<form className="slm-member-debt-form" onSubmit={e=>{e.preventDefault();void record();}}>
    <label>Wpłata zawodnika (zł)<input inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="np. 100" disabled={saving}/></label>
@@ -138,6 +141,7 @@ export default function MemberDebtPanel({manager,userId,groupId,memberId}:{manag
   {!open&&paymentsList}
   {!open&&recordForm}
   {!open&&messages}
+  {!open&&historyList}
   {state.phase==='ready'&&<button type="button" className="slm-member-debt-open" onClick={()=>{setFormError('');setNotice('');setOpen(true);}}>Rozliczenie</button>}
   {state.phase!=='error'&&<p className="slm-muted slm-member-debt-note">Widoczne tylko dla administratora grupy.</p>}
   </details>
@@ -147,6 +151,7 @@ export default function MemberDebtPanel({manager,userId,groupId,memberId}:{manag
       {paymentsList}
    {recordForm}
    {messages}
+   {historyList}
   </div></div>,document.body)}
  </section>;
 }

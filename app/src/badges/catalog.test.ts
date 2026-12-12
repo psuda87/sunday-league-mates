@@ -6,9 +6,9 @@ import { BADGES, badgeAsset } from './catalog';
 const manifest = JSON.parse(readFileSync(resolve(process.cwd(), '../assets/badges/badges.json'), 'utf8')) as { badges: { code: string; name: string; threshold: number | null }[] };
 
 describe('katalog odznak', () => {
-  it('ma 22 unikalnych kodów zgodnych z manifestem', () => {
-    expect(BADGES).toHaveLength(22);
-    expect(new Set(BADGES.map(b => b.code)).size).toBe(22);
+  it('ma 21 unikalnych kodów zgodnych z manifestem', () => {
+    expect(BADGES).toHaveLength(21);
+    expect(new Set(BADGES.map(b => b.code)).size).toBe(21);
     expect(BADGES.map(b => b.code).sort()).toEqual(manifest.badges.map(b => b.code).sort());
   });
   it('nazwy zgadzają się z manifestem', () => {

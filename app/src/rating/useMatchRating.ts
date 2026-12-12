@@ -38,7 +38,8 @@ export function useMatchRating(manager: SessionManager | undefined, eventId: str
     state, pending, error, notice,
     reload: () => run('ratings_get', {}),
     rate: (ballot: Ballot) => run('ratings_rate', { ...ballot }, 'Oceny zapisane. Dziękujemy!'),
-    saveStats: (goals: number, assists: number) => run('ratings_stats', { goals, assists }, 'Gole i asysty zapisane.'),
+    // Serwer nadal wymaga pola assists; asysty wycofane z aplikacji, więc zawsze 0.
+    saveStats: (goals: number) => run('ratings_stats', { goals, assists: 0 }, 'Gole zapisane.'),
     saveScore: (a: number, b: number) => run('ratings_score', { score_a: a, score_b: b }, 'Wynik zapisany.'),
   };
 }

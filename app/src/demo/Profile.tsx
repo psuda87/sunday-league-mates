@@ -75,7 +75,7 @@ export default function DemoProfile({world,id,onBack,dispatch,personal=false,onP
       {error&&<p id={errorId} role="alert">{error}</p>}
       <div><button type="submit">Zapisz numer</button><button type="button" onClick={()=>setEditing(false)}>Anuluj</button></div>
     </form>}
-    <section className="slm-player-stats slm-ultimate-summary" aria-label={live?"Statystyki zawodnika · niedostępne":"Cztery podstawowe statystyki demonstracyjne"}><dl className="slm-ultimate-stats">{[[stats.played,'Mecze'],[player.demoTotals.goals,'Bramki'],[player.demoTotals.assists,'Asysty'],[player.demoTotals.mvp,'MVP']].map(([value,label],index)=><div key={label}><dt>{label}</dt><dd>{live?(liveStats?[liveStats.played,liveStats.goals,liveStats.assists,liveStats.mvp][index]:'—'):value}</dd></div>)}</dl></section>
+    <section className="slm-player-stats slm-ultimate-summary" aria-label={live?"Statystyki zawodnika · niedostępne":"Cztery podstawowe statystyki demonstracyjne"}><dl className="slm-ultimate-stats">{[[stats.played,'Mecze'],[player.demoTotals.goals,'Bramki'],[player.demoTotals.mvp,'MVP']].map(([value,label],index)=><div key={label}><dt>{label}</dt><dd>{live?(liveStats?[liveStats.played,liveStats.goals,liveStats.mvp][index]:'—'):value}</dd></div>)}</dl></section>
     {!live&&!liveAuth&&<BadgeList states={demoBadgeStates(stats.played,player.demoTotals,id)} own={own} label="Odznaki demonstracyjne · fikcyjne dane"/>}
     {live&&liveBadges&&<BadgeList states={liveBadges} own={own} anchorId={OWN_BADGES_SECTION_ID}/>}
     {personal&&own&&<div className="slm-my-identity">

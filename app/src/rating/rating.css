@@ -19,3 +19,5 @@
 @media (prefers-reduced-motion: reduce) {
   .slm-gold-shine::after, .slm-gold-shine--enter::after { animation: none; opacity: 0; }
 }
+.slm-member-rating { display: block; margin: 3px 0 1px; line-height: 0; }
+.slm-member-rating .slm-rating-stars { margin: 0; filter: none; }

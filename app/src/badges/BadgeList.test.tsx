@@ -6,10 +6,10 @@ import { demoBadgeStates } from './demoBadges';
 describe('BadgeList', () => {
   it('pokazuje zdobyte, a niezdobyte chowa pod „Pokaż pozostałe”', () => {
     render(<BadgeList states={[{ code: 'SLM-MAT-001', earnedAt: '2026-10-12T18:00:00Z' }, { code: 'SLM-MAT-050', current: 34 }]} />);
-    expect(screen.getByText('1/21')).toBeInTheDocument();
+    expect(screen.getByText('1/20')).toBeInTheDocument();
     expect(screen.getByText('Debiutant')).toBeVisible();
     expect(screen.getByText(/12\.10\.2026/)).toBeInTheDocument();
-    const toggle = screen.getByRole('button', { name: 'Pokaż pozostałe (20)' });
+    const toggle = screen.getByRole('button', { name: 'Pokaż pozostałe (19)' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect(screen.getByText('Weteran')).not.toBeVisible();
     fireEvent.click(toggle);
@@ -49,9 +49,9 @@ describe('BadgeList', () => {
     expect(within(row).getByText('Jeszcze niezdobyta')).toBeInTheDocument();
   });
   it('demo wylicza Debiutanta z rozegranych meczów i nie przekracza progów', () => {
-    const states = demoBadgeStates(6, { goals: 2, assists: 1 }, 'p01');
+    const states = demoBadgeStates(6, { goals: 2 }, 'p01');
     expect(states.find(s => s.code === 'SLM-MAT-001')?.earnedAt).toBeTruthy();
     expect(states.find(s => s.code === 'SLM-MAT-010')).toEqual({ code: 'SLM-MAT-010', current: 6 });
-    expect(demoBadgeStates(0, { goals: 0, assists: 0 }, 'p20').some(s => s.earnedAt)).toBe(false);
+    expect(demoBadgeStates(0, { goals: 0 }, 'p20').some(s => s.earnedAt)).toBe(false);
   });
 });

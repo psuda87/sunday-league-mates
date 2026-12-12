@@ -13,7 +13,7 @@ export const MVP_TIE_QUARTERS = 1;
 export const MVP_QUARTERS_PER_ACCUMULATED = 4;
 
 /** Wstępne wagi wpływu — wyłącznie propozycja, nie algorytm; frekwencja tylko na plus, premie z limitem. */
-export const PROVISIONAL_WEIGHTS = { peers: 0.8, mvp: 0.12, goalsAssists: 0.05, attendance: 0.03 } as const;
+export const PROVISIONAL_WEIGHTS = { peers: 0.8, mvp: 0.12, goals: 0.05, attendance: 0.03 } as const;
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;

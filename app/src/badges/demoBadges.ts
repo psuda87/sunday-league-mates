@@ -2,7 +2,7 @@
 // kilka stałych przykładów, żeby było widać zdobyte i postęp. Nie przenosić do produkcji.
 import type { BadgeState } from './BadgeList';
 
-export function demoBadgeStates(played: number, totals: { goals: number; assists: number }, playerId: string): BadgeState[] {
+export function demoBadgeStates(played: number, totals: { goals: number }, playerId: string): BadgeState[] {
   const seed = [...playerId].reduce((sum, c) => sum + c.charCodeAt(0), 0);
   const day = (offset: number) => new Date(Date.UTC(2026, 9, 1 + ((seed + offset) % 28), 18)).toISOString();
   const states: BadgeState[] = [
@@ -11,7 +11,6 @@ export function demoBadgeStates(played: number, totals: { goals: number; assists
     { code: 'SLM-MAT-050', current: played },
     { code: 'SLM-MAT-100', current: played },
     { code: 'SLM-GOL-100', current: totals.goals },
-    { code: 'SLM-AST-100', current: totals.assists },
     { code: 'SLM-STR-010', current: Math.min(played, 4 + (seed % 5)) },
     { code: 'SLM-MON-003', current: 1 + (seed % 2) },
     { code: 'SLM-MON-006', current: 1 + (seed % 2) },
