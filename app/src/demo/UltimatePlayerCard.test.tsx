@@ -23,8 +23,8 @@ it('shows a read-only zero number and the real rating stars, with editing only w
  const edit=vi.fn();const {rerender}=render(<UltimatePlayerCard name="Alex Nowak" jerseyNumber={0}/>);
  expect(screen.getByLabelText('Numer koszulki 0')).toHaveTextContent('0');
  expect(screen.queryByRole('button',{name:/Zmień numer/})).toBeNull();
- expect(screen.getByRole('img',{name:'Ocena 7,0 na 10'}).querySelectorAll('[data-fill="1"]')).toHaveLength(3);
- expect(screen.getByRole('img',{name:'Ocena 7,0 na 10'}).querySelectorAll('[data-fill="0.5"]')).toHaveLength(1);
+ expect(screen.getByRole('img',{name:'Ocena 6,0 na 10'}).querySelectorAll('[data-fill="1"]')).toHaveLength(3);
+ expect(screen.getByRole('img',{name:'Ocena 6,0 na 10'}).querySelectorAll('[data-fill="0.5"]')).toHaveLength(0);
  rerender(<UltimatePlayerCard name="Alex Nowak" jerseyNumber={99} onEditNumber={edit}/>);
  fireEvent.click(screen.getByRole('button',{name:'Zmień numer koszulki, obecnie 99'}));expect(edit).toHaveBeenCalledOnce();
 });

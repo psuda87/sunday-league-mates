@@ -5,17 +5,17 @@ const at = (iso: string) => new Date(iso);
 const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'];
 
 describe('rating scale and stars', () => {
-  it('starts at 7/10 = 3.5 stars and formats Polish one decimal', () => {
-    expect(starsFromRating(7)).toBe(3.5);
-    expect(starFills(7)).toEqual([1, 1, 1, 0.5, 0]);
-    expect(formatRating(7)).toBe('7,0');
+  it('starts at 6/10 = 3 stars and formats Polish one decimal', () => {
+    expect(starsFromRating(6)).toBe(3);
+    expect(starFills(6)).toEqual([1, 1, 1, 0, 0]);
+    expect(formatRating(6)).toBe('6,0');
     expect(formatRating(8.26)).toBe('8,3');
   });
   it('supports ratings below 7 down to 1 and clamps invalid input', () => {
     expect(starsFromRating(1)).toBe(0.5);
     expect(clampRating(0)).toBe(1);
     expect(clampRating(11)).toBe(10);
-    expect(clampRating(Number.NaN)).toBe(7);
+    expect(clampRating(Number.NaN)).toBe(6);
     expect(starFills(10)).toEqual([1, 1, 1, 1, 1]);
   });
   it('unlocks changes only after five rated matches', () => {

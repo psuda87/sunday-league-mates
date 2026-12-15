@@ -4,7 +4,7 @@
 
 export const RATING_MIN = 1;
 export const RATING_MAX = 10;
-export const RATING_START = 7;
+export const RATING_START = 6;
 export const MIN_RATED_MATCHES_FOR_CHANGE = 5;
 export const RATING_WINDOW_HOURS = 48;
 export const MVP_GOLD_VALID_DAYS = 7;
@@ -21,7 +21,7 @@ const DAY = 24 * HOUR;
 export const clampRating = (value: number): number =>
   Number.isFinite(value) ? Math.min(RATING_MAX, Math.max(RATING_MIN, value)) : RATING_START;
 
-/** Rating 1–10 → liczba gwiazdek 0–5 z dokładnością do połówki (7,0 → 3,5). */
+/** Rating 1–10 → liczba gwiazdek 0–5 z dokładnością do połówki (6,0 → 3,0; start 6 = trzy gwiazdki). */
 export function starsFromRating(rating: number): number {
   const stars = clampRating(rating) / 2;
   return Math.round(stars * 2) / 2;
@@ -33,7 +33,7 @@ export function starFills(rating: number): number[] {
   return Array.from({ length: 5 }, (_, i) => Math.min(1, Math.max(0, stars - i)));
 }
 
-/** Polski zapis z jednym miejscem po przecinku: 7 → „7,0". */
+/** Polski zapis z jednym miejscem po przecinku: 6 → „6,0". */
 export const formatRating = (rating: number): string => clampRating(rating).toFixed(1).replace('.', ',');
 /** Dokładny wynik pokazywany w chmurce po dotknięciu gwiazdek, np. 7,43. */
 export const formatRatingPrecise = (rating: number): string => clampRating(rating).toFixed(2).replace('.', ',');

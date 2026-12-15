@@ -7,7 +7,7 @@ import { RATING_MAX, RATING_MIN, RATING_START, clampRating } from './rating';
  *
  * - Ocena krocząca: po każdym ocenionym meczu przesuwa się o 10% w stronę średniej ocen z tego meczu.
  * - Premia miesięczna (najwyżej +0,6) dolicza się na stałe; kolejne mecze dalej przesuwają ocenę.
- * - Publicznie 7,00 do czasu 5 ocenionych meczów.
+ * - Publicznie 6,00 (ocena startowa, zmiana z 7 na 6 z 2026-12-15) do czasu 5 ocenionych meczów.
  */
 export const RATING_FORMULA_VERSION = '0.2';
 export const ROLLING_STEP = 0.1;

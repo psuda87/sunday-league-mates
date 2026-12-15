@@ -10,7 +10,7 @@ const RatingsContext = createContext<RatingsValue>({ available: false, get: () =
 
 /**
  * Jedno źródło ocen i aktualnych MVP Gold dla całej aplikacji Premium. Dane tylko w pamięci, czyszczone przy zmianie konta.
- * Błąd pobrania nie blokuje aplikacji: karta pokazuje wtedy startowe 7,0, a złota nie ma.
+ * Błąd pobrania nie blokuje aplikacji: karta pokazuje wtedy startowe 6,0, a złota nie ma.
  */
 export function RatingProvider({ manager, userId, children }: { manager?: SessionManager; userId?: string; children: ReactNode }) {
   const auth = useSyncExternalStore(manager?.subscribe ?? (() => () => {}), manager?.getSnapshot ?? (() => null));
@@ -73,7 +73,7 @@ export function RatingProvider({ manager, userId, children }: { manager?: Sessio
   return <RatingsContext.Provider value={value}><MvpGoldProvider holders={gold} previewUserId={userId}>{children}</MvpGoldProvider></RatingsContext.Provider>;
 }
 
-/** Ocena zawodnika do karty; pobiera ją przy pierwszym użyciu. Bez danych: undefined (karta pokaże 7,0). */
+/** Ocena zawodnika do karty; pobiera ją przy pierwszym użyciu. Bez danych: undefined (karta pokaże 6,0). */
 export function usePlayerRating(userId?: string | null, fresh = false): PlayerRating | undefined {
   const { get, want } = useContext(RatingsContext);
   useEffect(() => { if (userId) want(userId, fresh); }, [userId, want, fresh]);
