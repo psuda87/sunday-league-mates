@@ -23,7 +23,7 @@ import {NOTIFICATIONS_EVENT,OPEN_BELL_EVENT,takeBellRequest} from '../notificati
 import './GroupControls.css';
 
 // One bell for everyone: own outstanding match payments plus, for group admins, pending join requests.
-export default function GroupNotifications({manager,userId,onGroups,refreshKey,onPayments,onBadges}:{manager:SessionManager;userId:string;onGroups:()=>void;refreshKey:boolean;onPayments?:()=>void;onBadges?:()=>void}){
+export default function GroupNotifications({manager,userId,onGroups,refreshKey,feedGroups,onPayments,onBadges}:{manager:SessionManager;userId:string;onGroups:()=>void;refreshKey:boolean;feedGroups?:readonly GroupSummary[];onPayments?:()=>void;onBadges?:()=>void}){
  const badgeNotices=useOwnBadgeNotices();
  const auth=useSyncExternalStore(manager.subscribe,manager.getSnapshot);
  const [groups,setGroups]=useState<GroupSummary[]>([]),[open,setOpen]=useState(false),[error,setError]=useState(false);
@@ -65,9 +65,16 @@ export default function GroupNotifications({manager,userId,onGroups,refreshKey,o
  async function markAllRead(){try{await manager.call('notifications_read_all');}catch{/* Ponowna próba przy następnym otwarciu. */}window.dispatchEvent(new Event(NOTIFICATIONS_EVENT));}
  useEffect(()=>{const show=()=>{takeBellRequest();setOpen(true);};if(takeBellRequest())setOpen(true);window.addEventListener(OPEN_BELL_EVENT,show);return()=>window.removeEventListener(OPEN_BELL_EVENT,show);},[]);
 
+ const waitingForFeed=useRef(false);
  useEffect(()=>{
+  // Loading also means navigation to a match. Do not fetch a wallet for
+  // a bell that is about to disappear. Use the verified feed once it settles.
+  if(refreshKey){waitingForFeed.current=true;return;}
+  // On returning from a match, the existing feed may be older than the bell.
+  const freshGroups=waitingForFeed.current?feedGroups:undefined;
+  waitingForFeed.current=false;
   let alive=true,epoch=0;
-  async function refresh(){
+  async function refresh(event?:Event){
    const ticket=++epoch,session=manager.getSnapshot().session;
    setGroups([]);setError(false);setDues([]);setBlocked(false);
    if(manager.getSnapshot().phase!=='ready'||session?.user_id!==userId)return;
@@ -75,14 +82,15 @@ export default function GroupNotifications({manager,userId,onGroups,refreshKey,o
    // A failed payment read never hides admin requests; the reminder simply stays empty.
    void manager.call('group_finance_wallet').then(value=>{const wallet=paymentWallet(value,userId);if(current()){setDues(outstandingMatches(wallet));setBlocked(paidRegistrationBlocked(wallet));}}).catch(()=>undefined);
    try{
-    const result=await manager.call<{groups:GroupSummary[]}>('groups_list');
-    const rows=result.groups.map(summary).filter(g=>(g.admin_id===userId||g.admin===true)&&g.pending_count>0);
-    if(alive&&ticket===epoch&&manager.getSnapshot().session===session)setGroups(rows);
-   }catch{if(alive&&ticket===epoch)setError(true);}
+    const groups=freshGroups && !event ? freshGroups :
+      (await manager.call<{groups:GroupSummary[]}>('groups_list')).groups.map(summary);
+    const rows=groups.filter(g=>(g.admin_id===userId||g.admin===true)&&g.pending_count>0);
+    if(current())setGroups(rows);
+   }catch{if(current())setError(true);}
   }
   void refresh();window.addEventListener('slm-groups-changed',refresh);window.addEventListener(financeChangedEvent,refresh);
   return()=>{alive=false;epoch++;window.removeEventListener('slm-groups-changed',refresh);window.removeEventListener(financeChangedEvent,refresh);};
- },[manager,userId,auth.session,auth.phase,refreshKey]);
+ },[manager,userId,auth.session,auth.phase,refreshKey,feedGroups]);
  useEffect(()=>{
   if(!open)return;
   const position=()=>setPanelTop(Math.max(8,Math.min((bell.current?.getBoundingClientRect().bottom??0)+8,window.innerHeight-96)));

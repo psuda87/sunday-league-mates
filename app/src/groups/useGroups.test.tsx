@@ -122,3 +122,26 @@ it('keeps the saved switch visible with an accessible save error',()=>{
  rerender(<GroupScreens world={groupWorld('owner',[group],[],detail)} live={{...binding,error:'',loading:true}} dispatch={vi.fn()} onPlayer={vi.fn()}/>);
  expect(screen.getByRole('switch').getAttribute('aria-checked')).toBe('true');expect(screen.getByRole('switch')).toHaveProperty('disabled',true);
 });
+
+it('shows members before photos load and ignores an older group response',async()=>{
+ const other={...group,id:'other'};
+ let finish!:(value:unknown)=>void;
+ const manager=mock(async(action,body)=>{
+  if(action==='groups_list')return {groups:[group,other]};
+  if(action==='groups_inbox')return {requests:[]};
+  if(action==='groups_detail')return {...detail,group:body?.group_id===other.id?other:group};
+  if(action==='profile_photo_group_list')return body?.group_id===other.id
+   ? {photos:{owner:'new.webp'}}:new Promise(resolve=>{finish=resolve;});
+  throw Error(action);
+ });
+ const {result}=renderHook(()=>useGroups(manager,'owner'));
+ await waitFor(()=>expect(result.current.binding.loading).toBe(false));
+ await act(()=>result.current.binding.open(group.id));
+ expect(result.current.binding.loading).toBe(false);
+ expect(result.current.world.players[0].name).toBe('Owner');
+ expect(result.current.world.players[0].portrait).toBeUndefined();
+ await act(()=>result.current.binding.open(other.id));
+ expect(result.current.world.players[0].portrait?.src).toBe('new.webp');
+ await act(async()=>finish({photos:{owner:'old.webp'}}));
+ expect(result.current.world.players[0].portrait?.src).toBe('new.webp');
+});

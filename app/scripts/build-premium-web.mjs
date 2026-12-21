@@ -86,7 +86,14 @@ export function premiumWebConfig(base,env=process.env){
     .replace('content="width=device-width, initial-scale=1, viewport-fit=cover"','content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"')
     .replace('</head>',PWA_HEAD+'\n  </head>')
     .replace('<div id="root"></div>','<div id="root"></div>'+BOOT_SPLASH);
-  }}],build:{...base.build,outDir:'../dist-premium-web',emptyOutDir:true,sourcemap:false}};
+  }}],build:{...base.build,outDir:'../dist-premium-web',emptyOutDir:true,sourcemap:false,
+    // Ionic React registers its web components via defineCustomElement. Only
+    // individual component definitions may be dropped when no import uses them.
+    // Keep Ionic setup, shared runtime modules, styles and app side effects.
+    rolldownOptions:{...base.build.rolldownOptions,treeshake:{
+      moduleSideEffects:[{test:/[/\\]node_modules[/\\]@ionic[/\\]core[/\\]components[/\\]ion-[\w-]+\.js$/,sideEffects:false}],
+    }},
+  }};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const cwd=fileURLToPath(new URL('../',import.meta.url));

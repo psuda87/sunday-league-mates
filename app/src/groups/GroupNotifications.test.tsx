@@ -23,3 +23,23 @@ it('ignores late results after unmount',async()=>{
  const {unmount}=render(<GroupNotifications manager={manager} userId="owner" onGroups={()=>{}} refreshKey={false}/>);
  unmount();await act(async()=>{finish({groups:[group('late','owner',5)]});});expect(screen.queryByRole('button')).toBeNull();
 });
+
+it('reuses verified groups when the feed finishes, without fetching on navigation away',async()=>{
+ const state={phase:'ready',session:{user_id:'owner'}};
+ const call=vi.fn(async(action:string)=>action==='groups_list'?{groups:[]}:
+   action==='group_finance_wallet'?{accounts:[]}:{notifications:[]});
+ const manager={call,subscribe:()=>()=>{},getSnapshot:()=>state} as unknown as SessionManager;
+ const props={manager,userId:'owner',onGroups:vi.fn()};
+ const view=render(<GroupNotifications {...props} refreshKey/>);
+ expect(call).not.toHaveBeenCalledWith('group_finance_wallet');
+ const groups=[group('club','owner',2),group('other','someone',4)];
+ view.rerender(<GroupNotifications {...props} refreshKey={false} feedGroups={groups}/>);
+ await screen.findByRole('button',{name:'Oczekujące zgłoszenia do grup: 2'});
+ expect(call).not.toHaveBeenCalledWith('groups_list');
+ view.rerender(<GroupNotifications {...props} refreshKey feedGroups={groups}/>);
+ expect(call.mock.calls.filter(([action])=>action==='group_finance_wallet')).toHaveLength(1);
+ view.unmount();
+ // Back from a match without reloading the feed: recheck the potentially stale summary.
+ render(<GroupNotifications {...props} refreshKey={false} feedGroups={groups}/>);
+ await waitFor(()=>expect(call).toHaveBeenCalledWith('groups_list'));
+});

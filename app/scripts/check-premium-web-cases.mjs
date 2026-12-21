@@ -20,6 +20,23 @@ test('rewrites only document policy/title; Vercel serves the same strict CSP and
  assert(!out.includes('frame-ancestors'));assert.throws(()=>c.plugins.at(-1).transformIndexHtml('unexpected'));
  const vercel=JSON.parse(readFileSync(new URL('../vercel.json',import.meta.url),'utf8'));
  assert.equal(vercel.buildCommand,'npm run build:premium-web');assert.equal(vercel.outputDirectory,'dist-premium-web');assert.deepEqual(vercel.git.deploymentEnabled,{'**':false,main:true});
- assert.equal(vercel.headers[0].headers.find(h=>h.key==='Content-Security-Policy').value,CSP);
- assert.deepEqual(vercel.rewrites,[{source:'/(.*)',destination:'/index.html'}]);assert(CSP.includes("frame-ancestors 'none'"));assert(!CSP.includes('unsafe-eval'));assert(!CSP.includes('https:;'));assert(!CSP.includes('*'));
+ const globalHeaders=vercel.headers.find(rule=>rule.source==='/(.*)');
+ assert.deepEqual(globalHeaders.headers.filter(h=>h.key==='Content-Security-Policy').map(h=>h.value),[CSP]);
+ assert.deepEqual(vercel.rewrites,[{source:'/(.*)',destination:'/index.html'}]);assert(CSP.includes("frame-ancestors 'none'"));
+ // The existing segmentation model uses WebAssembly. Check the exact directive
+ // and reject JavaScript eval separately, including case variants.
+ assert.deepEqual(CSP.split(';').map(d=>d.trim()).filter(d=>/^script-src\b/i.test(d)),["script-src 'self' 'wasm-unsafe-eval'"]);
+ assert.doesNotMatch(CSP,/'unsafe-eval'/i);
+ assert(!CSP.includes('https:;'));assert(!CSP.includes('*'));
+});
+test('only standalone Ionic component modules opt into side-effect removal',()=>{
+ const config=premiumWebConfig(base,{});
+ const rules=config.build.rolldownOptions.treeshake.moduleSideEffects;
+ assert.equal(rules.length,1);
+ const [{test:matches,sideEffects}]=rules;
+ assert.equal(sideEffects,false);
+ assert(matches.test('/app/node_modules/@ionic/core/components/ion-datetime.js'));
+ assert(matches.test(String.raw`C:\app\node_modules\@ionic\core\components\ion-select.js`));
+ for(const path of ['@ionic/core/components/index.js','@ionic/core/components/p-runtime.js','@ionic/core/css/core.css','@ionic/react/dist/index.js','another/components/ion-input.js'])
+  assert(!matches.test('/app/node_modules/'+path));
 });

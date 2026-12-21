@@ -41,7 +41,8 @@ export function parseCents(value: string, allowZero = false): number {
   return cents;
 }
 export const centsText = (cents: number) => `${Math.trunc(cents / 100)}.${String(Math.abs(cents % 100)).padStart(2, '0')}`;
-export const formatCents = (cents: number) => new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(cents / 100);
+const currency = new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' });
+export const formatCents = (cents: number) => currency.format(cents / 100);
 export const paymentStatus = { pending: 'Oczekuje na zatwierdzenie', accepted: 'Zaksięgowana', rejected: 'Odrzucona' };
 export const ledgerKind = { charge: 'Należność', charge_correction: 'Korekta należności', payment: 'Wpłata', payment_correction: 'Korekta wpłaty' };
 export const decisionName: Record<string, string> = {

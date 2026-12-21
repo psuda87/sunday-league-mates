@@ -17,9 +17,10 @@ export interface MatchForm {
 }
 export const emptyMatchForm = (): MatchForm => ({ date: '', time: '', location: '', duration_minutes: '90',
   hourly_rate: '180', total_cost: '270', capacity: '' });
+const warsawDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit',
+    day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 export function warsawFields(iso: string) {
-  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit',
-    day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(iso));
+  const parts = warsawDate.formatToParts(new Date(iso));
   const value = (name: string) => parts.find(p => p.type === name)!.value;
   return { date: `${value('year')}-${value('month')}-${value('day')}`, time: `${value('hour')}:${value('minute')}` };
 }
@@ -28,7 +29,9 @@ export function nextMatchDay(serverNow: string, weekday: 0 | 4): string {
   date.setUTCDate(date.getUTCDate() + ((weekday - date.getUTCDay() + 7) % 7));
   return date.toISOString().slice(0, 10);
 }
-export const money = (value: number) => new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(value);
-export const matchDate = (value: string) => new Intl.DateTimeFormat('pl-PL', {
+const currency = new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' });
+export const money = (value: number) => currency.format(value);
+const matchDateTime = new Intl.DateTimeFormat('pl-PL', {
   timeZone: 'Europe/Warsaw', dateStyle: 'full', timeStyle: 'short',
-}).format(new Date(value));
+});
+export const matchDate = (value: string) => matchDateTime.format(new Date(value));
