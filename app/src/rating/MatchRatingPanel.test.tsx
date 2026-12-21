@@ -25,6 +25,7 @@ describe('MatchRatingPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Jak działają oceny' }));
     expect(screen.getByRole('note')).toHaveTextContent('anonimowe');
     expect(screen.getByRole('note')).toHaveTextContent('48 godzin');
+    expect(screen.getByRole('note')).toHaveTextContent('Nowy zawodnik zaczyna od 6,0');
     fireEvent.click(screen.getByRole('button', { name: 'Jak działają oceny' }));
     expect(screen.queryByRole('note')).toBeNull();
   });
@@ -73,6 +74,21 @@ describe('MatchRatingPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tak, zapisz' }));
     await waitFor(() => expect(call).toHaveBeenCalledWith('ratings_rate', { event_id: 'e1', ratings: { u2: 9 }, mvp_user: 'u3', action_team: null }));
     expect(call).toHaveBeenCalledTimes(3);
+  });
+  it('initializes all drafts from the server and allows clearing a single rating', async () => {
+    setup({ ...base, my: { ...base.my, goals: 2, ratings: { u2: 8, u3: 7 }, mvp_user: 'u2', action_team: 'b' },
+      score: { a: 3, b: 1, changed_at: '2026-11-14T20:00:00Z', changed_by: 'Adam' } });
+    await screen.findByText(/Ocenianie otwarte do/);
+    expect(screen.getByLabelText('Gole')).toHaveValue('2');
+    expect(screen.getByLabelText('Gole drużyny A')).toHaveValue('3');
+    expect(screen.getByLabelText('Gole drużyny B')).toHaveValue('1');
+    const eight = screen.getAllByRole('radio', { name: '8' })[0];
+    expect(eight).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(eight);
+    expect(eight).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getAllByRole('radio', { name: '7' })[1]).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getAllByRole('radio', { name: 'MVP' })[0]).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Drużyna B' })).toHaveAttribute('aria-checked', 'true');
   });
   it('shows no form to a group member who did not play', async () => {
     setup({ ...base, can_rate: false });
